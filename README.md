@@ -225,7 +225,7 @@ automatic check off under **Help → Check for Updates Automatically**.
 
 ## ℹ️ About
 
-- **Version:** 1.0.0
+- **Version:** 1.0.1
 - **License:** MIT
 - **Author:** Pavlenko Evgeniy
 - **Email:** [pavlenkoevgeniy85@gmail.com](mailto:pavlenkoevgeniy85@gmail.com)

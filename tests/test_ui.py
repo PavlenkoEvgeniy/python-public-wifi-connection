@@ -13,7 +13,7 @@ import pytest
 
 tk = pytest.importorskip("tkinter")
 
-from public_wifi_portal import config, ui  # noqa: E402
+from public_wifi_portal import __version__, config, ui  # noqa: E402
 from public_wifi_portal.login_opener import LoginHandle  # noqa: E402
 from public_wifi_portal.portal import NetworkState, PortalStatus  # noqa: E402
 from public_wifi_portal.update_checker import UpdateInfo  # noqa: E402
@@ -632,6 +632,47 @@ class TestSettingsAndMenus:
         assert fakes["about_calls"] == [root]
         app._on_close()
 
+    def test_menu_bar_uses_flat_titles_that_post_dropdown_menus(
+        self, root, fakes, monkeypatch
+    ):
+        app = make_app(root, fakes)
+        assert app.file_menu_button.cget("text") == "File"
+        assert app.help_menu_button.cget("text") == "Help"
+        assert app.file_menu_button.cget("bg") == ui.BG
+        assert app.file_menu_button.cget("relief") == "flat"
+
+        # Events only reach a mapped window.
+        root.deiconify()
+        root.update()
+        app.file_menu_button.event_generate("<Enter>")
+        root.update()
+        assert app.file_menu_button.cget("bg") == ui.MENU_HOVER
+        app.file_menu_button.event_generate("<Leave>")
+        root.update()
+        assert app.file_menu_button.cget("bg") == ui.BG
+
+        posted = []
+
+        class FakeMenu:
+            def tk_popup(self, x, y):
+                posted.append(("popup", x, y))
+
+            def grab_release(self):
+                posted.append(("release",))
+
+        app._post_menu(FakeMenu(), app.file_menu_button)
+        assert posted[0][0] == "popup"
+        assert posted[1] == ("release",)
+
+        clicked = []
+        monkeypatch.setattr(
+            app, "_post_menu", lambda menu, button: clicked.append((menu, button))
+        )
+        app.help_menu_button.event_generate("<Button-1>")
+        root.update()
+        assert clicked == [(app._help_menu, app.help_menu_button)]
+        app._on_close()
+
 
 class TestUpdates:
     """Manual and automatic update checks."""
@@ -680,7 +721,7 @@ class TestUpdates:
         assert fakes["dialogs"][-1] == (
             "info",
             "No Updates",
-            "You are using the latest version (1.0.0).",
+            f"You are using the latest version ({__version__}).",
         )
         app._on_close()
 

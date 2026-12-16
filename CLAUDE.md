@@ -100,9 +100,11 @@ deliberately independent of Tkinter:
   help hints go through `tr()`. Logs and README stay English. Add new keys to
   both `locales/en.json` and `locales/ru.json`; `tests/test_i18n.py` enforces
   identical keys and placeholders.
-- **The menu is an in-window `ttk.Menubutton` bar**, not `root.config(menu=...)`:
-  Tk's native menu bar is not visible under Wayland/XWayland GNOME in this
-  environment.
+- **The menu is an in-window bar of flat text labels** that post a regular Tk
+  `Menu` below them with `tk_popup()` (`_add_menu_button` / `_post_menu`), not
+  `root.config(menu=...)` and not `ttk.Menubutton`: Tk's native menu bar is not
+  visible under Wayland/XWayland GNOME, and `ttk.Menubutton` renders as bordered
+  buttons that look unlike a menu.
 - **Settings path** is `$XDG_CONFIG_HOME/public-wifi-portal/settings.json`
   (default `~/.config/...`). Language changes are saved immediately and apply
   after restart. Auto-open and update-check toggles save immediately and on
