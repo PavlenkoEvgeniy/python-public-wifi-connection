@@ -10,7 +10,7 @@ class AppConfig:
     """Application configuration shared by the UI and the network layer."""
 
     name: str = "Public Wi-Fi Portal"
-    version: str = "1.0.0"
+    version: str = "1.0.1"
     default_language: str = "en"
     default_auto_open: bool = True
     default_check_updates: bool = True

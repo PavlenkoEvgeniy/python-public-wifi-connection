@@ -47,6 +47,7 @@ MUTED = "#64748b"
 PRIMARY = "#2563eb"
 PRIMARY_ACTIVE = "#1d4ed8"
 DISABLED = "#cbd5e1"
+MENU_HOVER = "#e2e8f0"
 
 _STATE_COLORS = {
     NetworkState.ONLINE: ("#15803d", "#dcfce7"),
@@ -187,12 +188,16 @@ class PortalApp:
         self.last_check_var = tk.StringVar(value=tr("status.last_check_never"))
 
     def _create_menu(self) -> None:
-        """Create the in-window menu bar (Tk's native menu is hidden on Wayland)."""
+        """Create the in-window menu bar (Tk's native menu is hidden on Wayland).
+
+        The items are flat text labels that post a regular Tk menu below them,
+        so the bar reads as a menu rather than as a row of buttons.
+        """
         menubar = tk.Frame(self.root, bg=BG)
         menubar.pack(fill=tk.X, padx=10, pady=(8, 0))
 
-        file_menu = tk.Menu(self.root, tearoff=0)
-        language_menu = tk.Menu(file_menu, tearoff=0)
+        self._file_menu = tk.Menu(self.root, tearoff=0)
+        language_menu = tk.Menu(self._file_menu, tearoff=0)
         for language in LANGUAGES:
             language_menu.add_radiobutton(
                 label=language.native_name,
@@ -200,25 +205,59 @@ class PortalApp:
                 value=language.code,
                 command=self._on_language_selected,
             )
-        file_menu.add_cascade(label=tr("menu.file.language"), menu=language_menu)
-        file_menu.add_separator()
-        file_menu.add_command(label=tr("menu.file.exit"), command=self._on_close)
-        ttk.Menubutton(menubar, text=tr("menu.file"), menu=file_menu).pack(side=tk.LEFT)
+        self._file_menu.add_cascade(label=tr("menu.file.language"), menu=language_menu)
+        self._file_menu.add_separator()
+        self._file_menu.add_command(label=tr("menu.file.exit"), command=self._on_close)
+        self.file_menu_button = self._add_menu_button(
+            menubar, tr("menu.file"), self._file_menu
+        )
 
-        help_menu = tk.Menu(self.root, tearoff=0)
-        help_menu.add_command(
+        self._help_menu = tk.Menu(self.root, tearoff=0)
+        self._help_menu.add_command(
             label=tr("menu.help.check_updates"), command=self.check_updates_now
         )
-        help_menu.add_checkbutton(
+        self._help_menu.add_checkbutton(
             label=tr("menu.help.check_updates_auto"),
             variable=self.check_updates_var,
             command=self._on_check_updates_toggle,
         )
-        help_menu.add_separator()
-        help_menu.add_command(label=tr("menu.help.about"), command=self.show_about)
-        ttk.Menubutton(menubar, text=tr("menu.help"), menu=help_menu).pack(
-            side=tk.LEFT, padx=(4, 0)
+        self._help_menu.add_separator()
+        self._help_menu.add_command(label=tr("menu.help.about"), command=self.show_about)
+        self.help_menu_button = self._add_menu_button(
+            menubar, tr("menu.help"), self._help_menu
         )
+
+    def _add_menu_button(self, parent: tk.Frame, text: str, menu: tk.Menu) -> tk.Label:
+        """Create one flat menu-bar title that posts ``menu`` when clicked."""
+        button = tk.Label(
+            parent,
+            text=text,
+            bg=BG,
+            fg=TEXT,
+            font=ui_font(10),
+            padx=10,
+            pady=5,
+            cursor="hand2",
+            borderwidth=0,
+            highlightthickness=0,
+        )
+        button.pack(side=tk.LEFT)
+        button.bind(
+            "<Button-1>", lambda _event, m=menu, b=button: self._post_menu(m, b)
+        )
+        button.bind("<Enter>", lambda _event, b=button: b.configure(bg=MENU_HOVER))
+        button.bind("<Leave>", lambda _event, b=button: b.configure(bg=BG))
+        return button
+
+    @staticmethod
+    def _post_menu(menu: tk.Menu, button: tk.Label) -> None:
+        """Post a dropdown menu directly below its menu-bar title."""
+        try:
+            menu.tk_popup(
+                button.winfo_rootx(), button.winfo_rooty() + button.winfo_height()
+            )
+        finally:
+            menu.grab_release()
 
     def _create_widgets(self) -> None:
         """Create the header, status card, portal card and footer."""
