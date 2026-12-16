@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Public Wi-Fi Portal
+GenericName=Wi-Fi Sign-In
+Comment=Detect captive portals and sign in to public Wi-Fi
+Exec=public-wifi-portal
+Icon=public-wifi-portal
+Terminal=false
+Categories=Network;Utility;
+Keywords=wifi;captive;portal;login;hotspot;
+StartupNotify=true

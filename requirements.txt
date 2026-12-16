@@ -1,0 +1,10 @@
+# Public Wi-Fi Portal - runtime dependencies
+Pillow>=10.0.0
+
+# Development dependencies
+pytest>=7.0.0
+pytest-cov>=4.0.0
+
+# Optional runtime packages (installed by the system, not pip):
+#   python3-gi, gir1.2-webkit2-4.1  -> embedded WebKit login window
+#   network-manager (nmcli)         -> Wi-Fi SSID display
